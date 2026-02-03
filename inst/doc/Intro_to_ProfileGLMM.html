@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Introduction to ProfileGLMM</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to ProfileGLMM</h1>
+
+
+
+<div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<p>In this document we present a simple workflow using the <a href="https://CRAN.R-project.org/package=ProfileGLMM">ProfileGLMM</a>
+pacakge applied to an Exposure inspired dataset.</p>
+<p>The (simulated) dataset can be loaded directly from the package:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(ProfileGLMM)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;exposure_data&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>exp_data <span class="ot">=</span> exposure_data<span class="sc">$</span>df</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">head</span>(exp_data)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt;             X          t indiv        Exp1       Exp2         Y</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt; 1 -0.89691455 0.77952297     1 -0.04384600  1.2588400 2.6520873</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt; 2  0.18484918 1.70443803     2 -0.66430177 -1.2629737 0.1597814</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; 3  1.58784533 2.22057485     3 -1.40052637 -0.1769742 5.3494451</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; 4 -1.13037567 0.08683717     4 -1.36745207  0.7744430 2.5207198</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt; 5 -0.08025176 1.09472696     5  1.19371755  1.4146036 6.6933655</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; 6  0.13242028 2.02427989     6  0.06508781  0.3339544 0.2785757</span></span></code></pre></div>
+<p>This dataset comprises 1500 individuals each observed at three
+different dates (4500 observations). For each of these observations we
+observe an individual characteristic <strong>X</strong>, two exposures
+<strong>Exp1</strong> and <strong>Exp2</strong> and an health outcome
+<strong>Y</strong>. The goal of this tutorial is to show how the
+ProfileGLMM package can perform a profile regression using a linear
+mixed model as an output. In other words the goal, here, is to identify
+clusters of exposures affecting the outcome and its relationship with
+the individual characteristics. The motivations for the analysis of such
+dataset can be found in <a href="https://arxiv.org/pdf/2510.08304">this
+paper</a>.</p>
+</div>
+<div id="model-specifications" class="section level1">
+<h1>Model specifications</h1>
+<p>The first step to perform profile regression is to preprocess the
+data:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>covList <span class="ot">=</span> {}</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>covList<span class="sc">$</span>FE <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&#39;X&#39;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>covList<span class="sc">$</span>RE <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&#39;t&#39;</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>covList<span class="sc">$</span>REunit <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&#39;indiv&#39;</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>covList<span class="sc">$</span>Lat <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&#39;X&#39;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>covList<span class="sc">$</span>Assign<span class="sc">$</span>Cont <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&#39;Exp1&#39;</span>,<span class="st">&#39;Exp2&#39;</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>covList<span class="sc">$</span>Assign<span class="sc">$</span>Cat <span class="ot">=</span> <span class="cn">NULL</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>covList<span class="sc">$</span>Y <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&#39;Y&#39;</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>dataProfile <span class="ot">=</span> <span class="fu">profileGLMM_preprocess</span>(<span class="at">regType =</span> <span class="st">&#39;linear&#39;</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>                                     <span class="at">covList =</span> covList,</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>                                     <span class="at">dataframe =</span> exp_data,</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>                                     <span class="at">nC =</span> <span class="dv">30</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>                                     <span class="at">intercept =</span> <span class="fu">list</span>(<span class="at">FE =</span> T, <span class="at">RE =</span> F, <span class="at">Lat =</span> T))</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="fu">print</span>(dataProfile)</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt; --- pglmm Data summary ---</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt; - Number of observations :  4500 </span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt; -- Clustering model summary --</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt; - Continuous clustering variables : &#39; Exp1 Exp2 &#39;</span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co">#&gt; -- Outcome model summary --</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co">#&gt; - Model type:  linear mixed model</span></span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a><span class="co">#&gt; - Outcome  : &#39; Y &#39; </span></span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a><span class="co">#&gt; - Fixed effects  : &#39; Intercept X &#39;</span></span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a><span class="co">#&gt; - &#39; indiv &#39; level random effects  : &#39; t &#39;</span></span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a><span class="co">#&gt; - Latent clusters interacting with: &#39; Intercept X &#39;</span></span></code></pre></div>
+<p>The structure of the model is defined by the <em>covList</em> entry.
+The first set of variables define the outcome mixed model structure: the
+<em>FE</em> field contains the fixed effects covariates, the <em>RE</em>
+field the random effects covariates and <em>Reunit</em> its associated
+statistical unit. To complete the outcome model <em>Lat</em> indicates
+which covariates will interact with the latent clusters. The covariates
+to be clustered are indicated in the <em>Assign</em> field, with
+<em>Cont</em> and <em>Cat</em> fields respectively containing the
+continuous and categorical clustering covariates.</p>
+<p>To complete the outcome model definition, the <em>regType</em> entry
+indicates that we want our outcome model to be a linear mixed model (as
+the output is continuous), and the intercept field which parts of the
+model require an intercept.</p>
+<p>Note that the <strong>profileGLMM_preprocess</strong> function
+initialises the parameters of the priors to default uninformative values
+that can be found here. Changing the default parameters can be easily
+changed on site.</p>
+</div>
+<div id="posterior-sampling-of-the-parameters-and-postprocessing-of-the-mcmc-chain" class="section level1">
+<h1>Posterior sampling of the parameters and postprocessing of the MCMC
+chain</h1>
+<p>Once the model is set up the we can sample parameters from the
+posterior:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>MCMC_Obj <span class="ot">=</span> <span class="fu">profileGLMM_Gibbs</span>(<span class="at">model =</span> dataProfile,</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>                             <span class="at">nIt =</span> <span class="dv">5000</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                             <span class="at">nBurnIn =</span> <span class="dv">2000</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; Iteration: 0</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; Iteration: 1000</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; Iteration: 2000</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; Iteration: 3000</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; Iteration: 4000</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; Iteration: 5000</span></span></code></pre></div>
+<p><strong>MCMC_Obj</strong> returns all the <em>nIt - nBurnIn =
+3000</em> MCMC samples. To verify the convergence of the MCMC chain it
+is a good practice to plot the traces of population constant parameters
+such as <span class="math inline">\(\zeta\)</span> or <span class="math inline">\(\beta\)</span>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>), <span class="at">col.sub=</span><span class="st">&quot;blue&quot;</span>, <span class="at">cex.sub=</span><span class="dv">2</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">plot</span>(MCMC_Obj<span class="sc">$</span>zeta,<span class="at">ylab =</span> <span class="st">&#39;zeta&#39;</span>,<span class="at">xlab =</span> <span class="st">&#39;samples&#39;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">plot</span>(MCMC_Obj<span class="sc">$</span>beta[<span class="dv">1</span>,],<span class="at">ylab =</span> <span class="st">&#39;beta_1&#39;</span>,<span class="at">xlab =</span> <span class="st">&#39;samples&#39;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>These raw samples are then passed to the
+<strong>profileGLMM_postProcess</strong> function that estimates the
+population level parameters and their uncertainty as well as the
+characteristics of the representative clustering.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>post_Obj <span class="ot">=</span> <span class="fu">profileGLMM_postProcess</span>(MCMC_Obj)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; egap optimal K: 9</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; Ng spectral clustering.</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; Gaussian Mixture Modelling clustering.</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#Fixed effects estimates</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="fu">summary</span>(post_Obj)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt;         Length   Class     Mode</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; coocMat 20250000 dsCMatrix S4  </span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; clust         10 -none-    list</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; pop            1 -none-    list</span></span></code></pre></div>
+<p>One can also plot a representation of the representative clustering
+in the exposure space:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">plot</span>(post_Obj,<span class="at">color =</span> <span class="fu">hcl.colors</span>(<span class="dv">9</span>, <span class="at">palette =</span> <span class="st">&quot;Set 2&quot;</span>))</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>One can also predict cluster memberships of new points in a
+pre-processed format. Here we predict cluster membership on the training
+data and and, given that we have access to the true labels, we compare
+the resulting classification with the true one:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>pred <span class="ot">=</span> <span class="fu">predict</span>(post_Obj,dataProfile<span class="sc">$</span>d) </span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">table</span>(pred<span class="sc">$</span>classPred,exposure_data<span class="sc">$</span>theta0<span class="sc">$</span>Lat)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt;    </span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;     -11 -10  -9  -1   0   1   9  10  11</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;   1   0   1  15   0  31 415   0   2  19</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   2  20   0   0 371  35   0  24   4   0</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;   3  22 448  16   1  30   1   0   0   0</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt;   4   0  23 476   0   1  40   0   0   0</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt;   5   0   0   0   0   0  21   0  23 483</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt;   6   0  12   0  10 423  17   0  17   0</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;   7 456  14   0  26   2   0   0   0   0</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt;   8   0   0   0   1  20   2  25 407  21</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt;   9   0   0   0  35   2   0 457  31   0</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
