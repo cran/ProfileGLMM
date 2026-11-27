@@ -2,11 +2,11 @@ Package: ProfileGLMM
 Type: Package
 Title: Bayesian Profile Regression using Generalised Linear Mixed
         Models
-Version: 1.1.0
+Version: 1.2.0
 Authors@R: c(
     person(
       "Matteo", "Amestoy",
-      email = "m.amestoy@amsterdamumc.nl",
+      email = "matteo.amestoy@gmail.com",
       role = c("aut", "cre", "cph")
     ),
     person(
@@ -27,17 +27,18 @@ LazyData: true
 LazyDataCompression: xz
 RoxygenNote: 7.3.2
 LinkingTo: Rcpp, RcppArmadillo, RcppDist
-Imports: Rcpp, LaplacesDemon, MCMCpack, Matrix, Spectrum, mvtnorm
+Imports: Rcpp, LaplacesDemon, MCMCpack, Matrix, Spectrum, mvtnorm,
+        abind
 Depends: R (>= 3.5)
 URL: https://github.com/MatteoAmestoy/ProfileGLMM-package
 BugReports: https://github.com/MatteoAmestoy/ProfileGLMM-package/issues
-Suggests: knitr, rmarkdown
+Suggests: knitr, rmarkdown, posterior
 VignetteBuilder: knitr
 NeedsCompilation: yes
-Packaged: 2026-02-03 11:11:23 UTC; VNOB-0731
+Packaged: 2026-11-27 11:25:59 UTC; VNOB-0731
 Author: Matteo Amestoy [aut, cre, cph],
   Mark van de Wiel [ths],
   Wessel van Wieringen [ths]
-Maintainer: Matteo Amestoy <m.amestoy@amsterdamumc.nl>
+Maintainer: Matteo Amestoy <matteo.amestoy@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-02-03 12:00:17 UTC
+Date/Publication: 2026-11-27 15:40:43 UTC

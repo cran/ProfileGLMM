@@ -32,13 +32,13 @@ print(dataProfile)
 
 ## -----------------------------------------------------------------------------
 MCMC_Obj = profileGLMM_Gibbs(model = dataProfile,
-                             nIt = 5000,
-                             nBurnIn = 2000)
+                             nIt = 1000,
+                             nBurnIn = 200)
 
 ## -----------------------------------------------------------------------------
 par(mfrow = c(1,2), col.sub="blue", cex.sub=2)
-plot(MCMC_Obj$zeta,ylab = 'zeta',xlab = 'samples')
-plot(MCMC_Obj$beta[1,],ylab = 'beta_1',xlab = 'samples')
+plot(MCMC_Obj$zeta,type = "l",ylab = 'zeta',xlab = 'samples')
+plot(MCMC_Obj$beta[1,],type = "l",ylab = 'beta_1',xlab = 'samples')
 
 ## -----------------------------------------------------------------------------
 post_Obj = profileGLMM_postProcess(MCMC_Obj)
