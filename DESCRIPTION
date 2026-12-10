@@ -2,7 +2,7 @@ Package: ProfileGLMM
 Type: Package
 Title: Bayesian Profile Regression using Generalised Linear Mixed
         Models
-Version: 1.2.0
+Version: 1.2.1
 Authors@R: c(
     person(
       "Matteo", "Amestoy",
@@ -35,10 +35,10 @@ BugReports: https://github.com/MatteoAmestoy/ProfileGLMM-package/issues
 Suggests: knitr, rmarkdown, posterior
 VignetteBuilder: knitr
 NeedsCompilation: yes
-Packaged: 2026-11-27 11:25:59 UTC; VNOB-0731
+Packaged: 2026-12-10 20:44:42 UTC; VNOB-0731
 Author: Matteo Amestoy [aut, cre, cph],
   Mark van de Wiel [ths],
   Wessel van Wieringen [ths]
 Maintainer: Matteo Amestoy <matteo.amestoy@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-11-27 15:40:43 UTC
+Date/Publication: 2026-12-10 21:30:02 UTC

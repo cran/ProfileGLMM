@@ -9,6 +9,9 @@ knitr::opts_chunk$set(
 ## ----setup--------------------------------------------------------------------
 library(ProfileGLMM)
 
+## ----include = FALSE----------------------------------------------------------
+set.seed(1)
+
 ## ----preprocess---------------------------------------------------------------
 data("exposure_data")
 exp_data <- exposure_data$df
